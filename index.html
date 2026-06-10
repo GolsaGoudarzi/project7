@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EVOLUTION OF GRAVITY AND NON-EUCLIDEAN SPACETIME GEOMETRY</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* تغییر کانتینر اصلی به جریان عمودی جهت فعال‌سازی کامل اسکرول صفحه */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            min-height: 100vh;
+        }
+
+        /* --------------------------------------------------------
+           کادر اصلی و بزرگ در بالاترین بخش وسط صفحه (Hero Info Box)
+           -------------------------------------------------------- */
+        .hero-intro-zone {
+            width: 100%;
+            padding: 3.5rem 2rem 2rem 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+        }
+        .hero-box {
+            width: 100%;
+            max-width: 900px;
+            background: #f8fafc;
+            border: 2px solid #ef4444; /* لبه قرمز هماهنگ با مثلث‌ها */
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        .hero-box h1 {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1e293b;
+            letter-spacing: 0.5px;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .hero-box p {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            color: #000000;
+            text-align: center;
+        }
+
+        /* بخش پایینی: شامل قلمرو سه بعدی و سایدبار توضیحات */
+        .main-content-zone {
+            display: flex;
+            width: 100vw;
+            height: 70vh; /* اختصاص فضای ثابت برای رندر سه‌بعدی روی دسکتاپ */
+        }
+
+        /* بخش کانوس سه بعدی */
+        .canvas-zone {
+            position: relative;
+            flex: 0 0 65%;
+            height: 100%;
+            background-color: #ffffff;
+        }
+        #canvas-inner {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* بخش متون سایدبار */
+        .sidebar-text-zone {
+            flex: 0 0 35%;
+            height: 100%;
+            overflow-y: auto;
+            background: #f8fafc;
+            border-left: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* تایتل هوشمند مدل انتخاب شده */
+        #model-title {
+            position: absolute;
+            top: 4%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 0.6rem 2.2rem;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            opacity: 0; 
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        #model-title.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* سیستم برچسب‌گذاری زوایا - انگلیسی مونو */
+        .angle-label {
+            position: absolute;
+            z-index: 8;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid #ef4444;
+            color: #ef4444;
+            padding: 3px 8px;
+            font-family: 'Courier New', Courier, monospace, sans-serif;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-radius: 6px;
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity 0.3s ease, transform 0.1s ease;
+            transform: translate(-50%, -50%);
+            opacity: 0.9;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        
+        .infobox {
+            background: rgba(0, 0, 0, 0.02);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 1.8rem;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #1e293b;
+            line-height: 1.4;
+            border-bottom: 2px solid rgba(0, 0, 0, 0.08);
+            padding-bottom: 0.5rem;
+        }
+        p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #000000;
+            text-align: justify;
+        }
+        .highlight {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        /* بهینه‌سازی کامل برای موبایل و تبلت جهت اسکرول شدن متوالی زیر هم */
+        @media (max-width: 1023px) {
+            .hero-intro-zone {
+                padding: 2rem 1rem 1rem 1rem;
+            }
+            .hero-box {
+                padding: 1.5rem;
+            }
+            .hero-box h1 {
+                font-size: 1.3rem;
+                margin-bottom: 1rem;
+            }
+            .hero-box p {
+                font-size: 1rem;
+            }
+            .main-content-zone {
+                flex-direction: column;
+                height: auto;
+            }
+            .canvas-zone {
+                width: 100vw;
+                height: 45vh;
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            }
+            .sidebar-text-zone {
+                width: 100vw;
+                height: auto;
+                overflow-y: visible;
+                padding: 2rem 1.2rem;
+                background: #ffffff;
+                z-index: 6;
+                position: relative;
+            }
+            .infobox {
+                padding: 1.4rem;
+            }
+            h1 { font-size: 1.3rem; }
+            p { font-size: 0.95rem; }
+            #model-title { font-size: 1.1rem; top: 5%; }
+            .angle-label { font-size: 0.8rem; padding: 2px 6px; }
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="hero-intro-zone">
+            <div class="hero-box">
+                <h1>EVOLUTION OF GRAVITY AND NON-EUCLIDEAN SPACETIME GEOMETRY</h1>
+                <p>scroll down to read the full infograph. You can click on each model for extra explanation and hold each to rotate the 3D models for better understanding of the topic.</p>
+            </div>
+        </div>
+
+        <div class="main-content-zone">
+            
+            <div class="canvas-zone" id="canvas-zone-wrapper">
+                <div id="model-title">مدل</div>
+                <div id="canvas-inner"></div>
+                <div id="labels-container" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:8;"></div>
+            </div>
+
+            <div class="sidebar-text-zone">
+                <section class="infobox">
+                    <h1>هندسه نااقلیدسی و انحنای فضا-زمان</h1>
+                    <p>در نسبیت عام، فضا-زمان یک ساختار انعطاف‌پذیر است. جرم‌ها ساختار فضا را خمیده می‌کنند. برای درک این انحنا، ما معیارهای فضا را به سه هندسه کلی تقسیم می‌کنیم: <span class="highlight">مسطح (k=0)</span>، <span class="highlight">کروی (k=1)</span>، و <span class="highlight">هذلولی (k=-1)</span>.</p>
+                </section>
+
+                <section class="infobox">
+                    <h1>مقایسه زوایای مثلث‌ها</h1>
+                    <p>با کلیک یا تاچ و کشیدن روی هر کدام از مدل‌ها به صورت مستقل، می‌توانید انحنای هندسی و خطوط مثلثاتی آن‌ها را بررسی کنید:</p>
+                    <br>
+                    <p>در فضای تخت مجموع زوایا <span class="highlight">۱۸۰ درجه</span>، در فضای کروی <span class="highlight">بیشتر از ۱۸۰ درجه</span> و در فضای هذلولی یا زینی شکل به علت انحنای منفی، مجموع زوایا <span class="highlight">کمتر از ۱۸۰ درجه</span> است.</p>
+                </section>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const zone = document.getElementById('canvas-inner');
+        const labelsContainer = document.getElementById('labels-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, zone.clientWidth / zone.clientHeight, 0.1, 1000);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(zone.clientWidth, zone.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        zone.appendChild(renderer.domElement);
+
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 1.0);
+        mainLight.position.set(5, 15, 10);
+        scene.add(mainLight);
+
+        const fillLight = new THREE.DirectionalLight(0xc084fc, 0.35);
+        fillLight.position.set(-10, -5, -5);
+        scene.add(fillLight);
+
+        const clickableObjects = [];
+        const modelGroups = []; 
+        const trackedPoints = []; 
+        
+        let initialScale = 1.0;  
+        let expandedScale = 1.35; 
+        
+        const gridMat = new THREE.MeshBasicMaterial({ color: 0x000000, wireframe: true, transparent: true, opacity: 0.08 });
+        const redLineMat = new THREE.LineBasicMaterial({ color: 0xef4444, linewidth: 4 });
+
+        // رنگ بنفش متالیک ملایم و کمی تیره
+        const purpleMeshMat = new THREE.MeshStandardMaterial({ 
+            color: 0xa78bfa, 
+            side: THREE.DoubleSide,
+            roughness: 0.4,
+            metalness: 0.15
+        });
+
+        const flatGroup = new THREE.Group();
+        const sphGroup = new THREE.Group();
+        const hypGroup = new THREE.Group();
+
+        scene.add(flatGroup);
+        scene.add(sphGroup);
+        scene.add(hypGroup);
+
+        function arrangeModels() {
+            const width = zone.clientWidth;
+            const height = zone.clientHeight;
+            
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+
+            if (window.innerWidth < 1024) {
+                flatGroup.position.set(-1.8, 0, 0);
+                sphGroup.position.set(0, 0, 0);
+                hypGroup.position.set(1.8, 0, 0);
+                
+                initialScale = 0.52; 
+                expandedScale = 0.75;
+                camera.position.set(0, 0.3, 6.2); 
+                camera.lookAt(0, 0, 0);
+            } else {
+                flatGroup.position.set(-3.6, 0, 0);
+                sphGroup.position.set(0, 0, 0);
+                hypGroup.position.set(3.6, 0, 0);
+                
+                initialScale = 1.0;  
+                expandedScale = 1.35;
+                camera.position.set(0, 1.8, 10); 
+                camera.lookAt(0, 0, 0);
+            }
+            
+            modelGroups.forEach(m => {
+                if(!m.isExpanded) m.targetScale = initialScale;
+            });
+        }
+
+        function createAngleLabel(text) {
+            const div = document.createElement('div');
+            div.className = 'angle-label';
+            div.innerText = text;
+            labelsContainer.appendChild(div);
+            return div;
+        }
+
+        // --- ۱. مدل دوم: تخت ---
+        flatGroup.rotation.x = Math.PI / 6;
+        const flatGeo = new THREE.PlaneGeometry(2.4, 2.4, 10, 10);
+        const flatMesh = new THREE.Mesh(flatGeo, purpleMeshMat);
+        flatMesh.rotation.x = -Math.PI / 2;
+        flatMesh.userData = { title: 'مدل دوم', parentGroup: flatGroup };
+        flatGroup.add(flatMesh);
+        clickableObjects.push(flatMesh);
+        flatGroup.add(new THREE.Mesh(flatGeo, gridMat).clone().rotateX(-Math.PI/2));
+        
+        const fp1 = new THREE.Vector3(0, 0.01, -0.6);
+        const fp2 = new THREE.Vector3(-0.6, 0.01, 0.6);
+        const fp3 = new THREE.Vector3(0.6, 0.01, 0.6);
+        const flatPoints = [fp1, fp2, fp3, fp1];
+        flatGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(flatPoints), redLineMat));
+        
+        trackedPoints.push({ object3D: flatGroup, localPos: fp1, element: createAngleLabel('50.2°') });
+        trackedPoints.push({ object3D: flatGroup, localPos: fp2, element: createAngleLabel('66.4°') });
+        trackedPoints.push({ object3D: flatGroup, localPos: fp3, element: createAngleLabel('63.4°') });
+        modelGroups.push({ group: flatGroup, targetScale: initialScale, isExpanded: false });
+
+        // --- ۲. مدل اول: کروی ---
+        const radius = 1.1;
+        const sphMesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 32), purpleMeshMat);
+        sphMesh.userData = { title: 'مدل اول', parentGroup: sphGroup };
+        sphGroup.add(sphMesh);
+        clickableObjects.push(sphMesh);
+        sphGroup.add(new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 32), gridMat));
+
+        const patchGeo = new THREE.SphereGeometry(radius + 0.005, 32, 32, 0, Math.PI/2, 0, Math.PI/2);
+        const patchMesh = new THREE.Mesh(patchGeo, new THREE.MeshStandardMaterial({ color: 0x8b5cf6, side: THREE.DoubleSide }));
+        sphGroup.add(patchMesh);
+
+        const sphPoints = [];
+        for(let i=0; i<=20; i++) { let lat = (Math.PI/2)*(i/20); sphPoints.push(new THREE.Vector3(0, Math.cos(lat)*radius, Math.sin(lat)*radius)); }
+        for(let i=0; i<=20; i++) { let lon = (Math.PI/2)*(i/20); sphPoints.push(new THREE.Vector3(Math.sin(lon)*radius, 0, Math.cos(lon)*radius)); }
+        for(let i=0; i<=20; i++) { let lat = (Math.PI/2)*(i/20); sphPoints.push(new THREE.Vector3(Math.cos(lat)*radius, Math.sin(lat)*radius, 0)); }
+        
+        const sphLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(sphPoints), redLineMat);
+        sphGroup.add(sphLine);
+
+        const sp1 = new THREE.Vector3(0, radius, 0); 
+        const sp2 = new THREE.Vector3(0, 0, radius); 
+        const sp3 = new THREE.Vector3(radius, 0, 0); 
+        
+        trackedPoints.push({ object3D: sphGroup, localPos: sp1, element: createAngleLabel('90.0°') });
+        trackedPoints.push({ object3D: sphGroup, localPos: sp2, element: createAngleLabel('90.0°') });
+        trackedPoints.push({ object3D: sphGroup, localPos: sp3, element: createAngleLabel('90.0°') });
+        modelGroups.push({ group: sphGroup, targetScale: initialScale, isExpanded: false });
+
+        // --- ۳. مدل سوم: هذلولی ---
+        const saddleGeo = new THREE.BufferGeometry();
+        const verts = [];
+        const size = 2.2;
+        const segs = 24;
+        for (let i = 0; i <= segs; i++) {
+            for (let j = 0; j <= segs; j++) {
+                let x = (i/segs - 0.5) * size;
+                let z = (j/segs - 0.5) * size;
+                let y = (x*x - z*z) * 0.45;
+                verts.push(x, y, z);
+            }
+        }
+        const indices = [];
+        for (let i = 0; i < segs; i++) {
+            for (let j = 0; j < segs; j++) {
+                let a = i*(segs+1)+j, b = i*(segs+1)+j+1, c = (i+1)*(segs+1)+j, d = (i+1)*(segs+1)+j+1;
+                indices.push(a, b, c, b, d, c);
+            }
+        }
+        saddleGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+        saddleGeo.setIndex(indices);
+        saddleGeo.computeVertexNormals();
+
+        const saddleMesh = new THREE.Mesh(saddleGeo, purpleMeshMat);
+        saddleMesh.userData = { title: 'مدل سوم', parentGroup: hypGroup };
+        hypGroup.add(saddleMesh);
+        clickableObjects.push(saddleMesh);
+        hypGroup.add(new THREE.Mesh(saddleGeo, gridMat));
+
+        const hypPoints = [];
+        const hp1 = {x: 0, z: -0.55};
+        const hp2 = {x: -0.5, z: 0.45};
+        const hp3 = {x: 0.5, z: 0.45};
+        
+        // تقعر شدید و واضح اضلاع مثلث روی سطح زین اسبی
+        const sampleSaddleCorrect = (pA, pB, t) => {
+            let x = pA.x + (pB.x - pA.x) * t;
+            let z = pA.z + (pB.z - pA.z) * t;
+            let centerX = (hp1.x + hp2.x + hp3.x)/3;
+            let centerZ = (hp1.z + hp2.z + hp3.z)/3;
+            let curveFactor = Math.sin(t * Math.PI) * 0.17; 
+            
+            x -= (centerX - x) * curveFactor;
+            z -= (centerZ - z) * curveFactor;
+            let y = (x*x - z*z) * 0.45 + 0.015; 
+            return new THREE.Vector3(x, y, z);
+        };
+        
+        for(let i=0; i<=20; i++) hypPoints.push(sampleSaddleCorrect(hp1, hp2, i/20));
+        for(let i=0; i<=20; i++) hypPoints.push(sampleSaddleCorrect(hp2, hp3, i/20));
+        for(let i=0; i<=20; i++) hypPoints.push(sampleSaddleCorrect(hp3, hp1, i/20));
+        hypGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(hypPoints), redLineMat));
+        
+        const h3d1 = new THREE.Vector3(hp1.x, (hp1.x*hp1.x - hp1.z*hp1.z)*0.45 + 0.03, hp1.z);
+        const h3d2 = new THREE.Vector3(hp2.x, (hp2.x*hp2.x - hp2.z*hp2.z)*0.45 + 0.03, hp2.z);
+        const h3d3 = new THREE.Vector3(hp3.x, (hp3.x*hp3.x - hp3.z*hp3.z)*0.45 + 0.03, hp3.z);
+
+        trackedPoints.push({ object3D: hypGroup, localPos: h3d1, element: createAngleLabel('29.4°') });
+        trackedPoints.push({ object3D: hypGroup, localPos: h3d2, element: createAngleLabel('30.7°') });
+        trackedPoints.push({ object3D: hypGroup, localPos: h3d3, element: createAngleLabel('30.7°') });
+        modelGroups.push({ group: hypGroup, targetScale: initialScale, isExpanded: false });
+
+        arrangeModels();
+
+        // سیستم ردیابی و پروجکشن برچسب زوایا
+        const tempV = new THREE.Vector3();
+        function updateLabels() {
+            const widthHalf = zone.clientWidth / 2;
+            const heightHalf = zone.clientHeight / 2;
+
+            trackedPoints.forEach(pt => {
+                tempV.copy(pt.localPos);
+                pt.object3D.localToWorld(tempV);
+                tempV.project(camera);
+
+                if (tempV.z > 1) {
+                    pt.element.style.opacity = 0;
+                    return;
+                }
+
+                const x = (tempV.x * widthHalf) + widthHalf;
+                const y = -(tempV.y * heightHalf) + heightHalf;
+
+                pt.element.style.left = `${x}px`;
+                pt.element.style.top = `${y}px`;
+                
+                if (x < 0 || x > zone.clientWidth || y < 0 || y > zone.clientHeight) {
+                    pt.element.style.opacity = 0;
+                } else {
+                    pt.element.style.opacity = 0.95;
+                }
+            });
+        }
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        const titleElement = document.getElementById('model-title');
+        
+        let activeRotatingGroup = null; 
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+
+        function handlePointerDown(clientX, clientY) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return;
+
+            mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const hits = raycaster.intersectObjects(clickableObjects);
+
+            if (hits.length > 0) {
+                const targetMesh = hits[0].object;
+                activeRotatingGroup = targetMesh.userData.parentGroup;
+                isDragging = true;
+                previousMousePosition = { x: clientX, y: clientY };
+
+                titleElement.innerText = targetMesh.userData.title;
+                titleElement.classList.add('visible');
+                
+                modelGroups.forEach(m => {
+                    if (m.group === activeRotatingGroup) {
+                        m.targetScale = expandedScale;
+                        m.isExpanded = true;
+                    } else {
+                        m.targetScale = initialScale;
+                        m.isExpanded = false;
+                    }
+                });
+            } else {
+                titleElement.classList.remove('visible');
+                modelGroups.forEach(m => {
+                    m.targetScale = initialScale;
+                    m.isExpanded = false;
+                });
+            }
+        }
+
+        function handlePointerMove(clientX, clientY) {
+            if (!isDragging || !activeRotatingGroup) return;
+
+            const deltaX = clientX - previousMousePosition.x;
+            const deltaY = clientY - previousMousePosition.y;
+
+            activeRotatingGroup.rotation.y += deltaX * 0.009;
+            activeRotatingGroup.rotation.x += deltaY * 0.009;
+
+            previousMousePosition = { x: clientX, y: clientY };
+        }
+
+        window.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', () => { isDragging = false; activeRotatingGroup = null; });
+
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 0) return;
+            handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        });
+        window.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 0) return;
+            if (isDragging) e.preventDefault(); 
+            handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: false });
+        window.addEventListener('touchend', () => { isDragging = false; activeRotatingGroup = null; });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            modelGroups.forEach(m => {
+                const s = m.group.scale.x;
+                const nextS = s + (m.targetScale - s) * 0.12;
+                m.group.scale.set(nextS, nextS, nextS);
+            });
+
+            renderer.render(scene, camera);
+            updateLabels(); 
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            arrangeModels();
+        });
+    </script>
+</body>
+</html>
